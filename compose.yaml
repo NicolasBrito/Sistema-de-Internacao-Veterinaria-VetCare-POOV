@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: vetcare
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${VETCARE_DB_PASSWORD:?Copie .env.example para .env e configure a senha}
+      TZ: America/Sao_Paulo
+      PGTZ: America/Sao_Paulo
+    ports:
+      - "127.0.0.1:${VETCARE_DB_PORT:-5433}:5432"
+    volumes:
+      - vetcare_dados:/var/lib/postgresql/data
+      # O PostgreSQL executa este script somente na inicialização de um volume vazio.
+      - ./script_banco.sql:/docker-entrypoint-initdb.d/01-vetcare.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d vetcare"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  app:
+    image: vetcare-app:local
+    build: .
+    profiles: ["app"]
+    environment:
+      # Na rede do Compose, db é o nome do serviço e 5432 é a porta interna.
+      VETCARE_DB_URL: jdbc:postgresql://db:5432/vetcare
+      VETCARE_DB_USER: postgres
+      VETCARE_DB_PASSWORD: ${VETCARE_DB_PASSWORD:?Copie .env.example para .env e configure a senha}
+      TZ: America/Sao_Paulo
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
+volumes:
+  vetcare_dados:

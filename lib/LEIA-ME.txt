@@ -1,0 +1,4 @@
+Coloque nesta pasta o arquivo postgresql-42.x.x.jar (driver JDBC oficial pgJDBC).
+Baixe em https://jdbc.postgresql.org/download/ antes de ir ao laboratório.
+Não extraia o JAR e não altere sua extensão. Use apenas uma versão do driver.
+O driver não foi incluído porque o ambiente de geração não permitiu obtê-lo.
